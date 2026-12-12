@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Sifir Saya</title>
+<style>
+body{font-family:sans-serif;text-align:center;background:#e8f5e9;padding:20px}
+h1{color:#2e7d32}
+#soalan{font-size:50px;margin:20px}
+button{font-size:20px;padding:15px 25px;margin:5px;border:none;border-radius:10px;background:#4caf50;color:white}
+#skor{font-size:20px;margin-top:20px}
+</style>
+</head>
+<body>
+<h1>🎮 GAME SIFIR SAYA</h1>
+<p id="skor">Skor: 0 | Betul: 0 | Salah: 0</p>
+<div id="soalan">3 x 4 = ?</div>
+<div id="jawapan"></div>
+<p id="mesej"></p>
+<button onclick="mainSemula()">Main Semula</button>
+<script>
+let a,b,betul=0,salah=0,skor=0;
+function soalanBaru(){
+a=Math.floor(Math.random()*9)+1;
+b=Math.floor(Math.random()*9)+1;
+document.getElementById('soalan').innerText=a+' x '+b+' = ?';
+let jawapanBetul=a*b;
+let pilihan=new Set([jawapanBetul]);
+while(pilihan.size<4){pilihan.add(Math.floor(Math.random()*30)+1)}
+let arr=[...pilihan].sort(()=>Math.random()-0.5);
+let html='';
+arr.forEach(n=>{html+='<button onclick="semak('+n+','+jawapanBetul+')">'+n+'</button>'});
+document.getElementById('jawapan').innerHTML=html;
+}
+function semak(pilih,betulJawapan){
+if(pilih===betulJawapan){betul++;skor+=10;document.getElementById('mesej').innerText='✅ Betul! Pandai!';}
+else{salah++;document.getElementById('mesej').innerText='❌ Salah. Jawapan betul '+betulJawapan;}
+document.getElementById('skor').innerText='Skor: '+skor+' | Betul: '+betul+' | Salah: '+salah;
+setTimeout(soalanBaru,800);
+}
+function mainSemula(){betul=0;salah=0;skor=0;document.getElementById('skor').innerText='Skor: 0 | Betul: 0 | Salah: 0';soalanBaru();}
+soalanBaru();
+</script>
+</body>
+</html>
