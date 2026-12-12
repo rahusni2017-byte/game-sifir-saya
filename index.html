@@ -1,45 +1,64 @@
 <!DOCTYPE html>
-<html>
+<html lang="ms">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Game Sifir Saya</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Sifir Saya - Biru</title>
 <style>
-body{font-family:sans-serif;text-align:center;background:#e8f5e9;padding:20px}
-h1{color:#2e7d32}
-#soalan{font-size:50px;margin:20px}
-button{font-size:20px;padding:15px 25px;margin:5px;border:none;border-radius:10px;background:#4caf50;color:white}
-#skor{font-size:20px;margin-top:20px}
+body { font-family: Arial, sans-serif; background: #e3f2fd; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+.card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center; width: 90%; max-width: 400px; }
+h1 { color: #1565c0; margin: 0 0 5px 0; }
+p { color: #555; }
+.score { display: flex; justify-content: space-between; background: #bbdefb; padding: 10px 15px; border-radius: 10px; font-weight: bold; color: #0d47a1; margin: 15px 0; }
+.question { font-size: 48px; font-weight: bold; color: #1565c0; margin: 20px 0; }
+input { font-size: 28px; width: 120px; text-align: center; padding: 10px; border: 3px solid #2196f3; border-radius: 10px; outline: none; }
+button { font-size: 18px; padding: 12px 20px; margin: 8px 5px 0 5px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; }
+.btn-check { background: #2196f3; color: white; width: 100%; }
+.btn-next { background: #e3f2fd; color: #1565c0; width: 100%; }
+#result { font-size: 20px; font-weight: bold; min-height: 30px; margin-top: 15px; }
 </style>
 </head>
 <body>
-<h1>🎮 GAME SIFIR SAYA</h1>
-<p id="skor">Skor: 0 | Betul: 0 | Salah: 0</p>
-<div id="soalan">3 x 4 = ?</div>
-<div id="jawapan"></div>
-<p id="mesej"></p>
-<button onclick="mainSemula()">Main Semula</button>
+<div class="card">
+<h1>🧮 Game Sifir Saya</h1>
+<p>Latih sifir sampai pandai!</p>
+<div class="score"><span>Skor: <span id="skor">0</span></span><span>Betul: <span id="betul">0</span></span><span>Salah: <span id="salah">0</span></span></div>
+<div class="question" id="soalan">3 x 5 = ?</div>
+<input type="number" id="jawapan" placeholder="?" />
+<br><br>
+<button class="btn-check" onclick="semak()">Semak Jawapan</button>
+<button class="btn-next" onclick="soalanBaru()">Tukar Soalan ↻</button>
+<div id="result"></div>
+</div>
 <script>
-let a,b,betul=0,salah=0,skor=0;
+let a,b,skor=0,betul=0,salah=0;
 function soalanBaru(){
-a=Math.floor(Math.random()*9)+1;
-b=Math.floor(Math.random()*9)+1;
-document.getElementById('soalan').innerText=a+' x '+b+' = ?';
-let jawapanBetul=a*b;
-let pilihan=new Set([jawapanBetul]);
-while(pilihan.size<4){pilihan.add(Math.floor(Math.random()*30)+1)}
-let arr=[...pilihan].sort(()=>Math.random()-0.5);
-let html='';
-arr.forEach(n=>{html+='<button onclick="semak('+n+','+jawapanBetul+')">'+n+'</button>'});
-document.getElementById('jawapan').innerHTML=html;
+  a = Math.floor(Math.random()*10)+1;
+  b = Math.floor(Math.random()*10)+1;
+  document.getElementById('soalan').textContent = a + ' x ' + b + ' = ?';
+  document.getElementById('jawapan').value = '';
+  document.getElementById('result').textContent = '';
+  document.getElementById('jawapan').focus();
 }
-function semak(pilih,betulJawapan){
-if(pilih===betulJawapan){betul++;skor+=10;document.getElementById('mesej').innerText='✅ Betul! Pandai!';}
-else{salah++;document.getElementById('mesej').innerText='❌ Salah. Jawapan betul '+betulJawapan;}
-document.getElementById('skor').innerText='Skor: '+skor+' | Betul: '+betul+' | Salah: '+salah;
-setTimeout(soalanBaru,800);
+function semak(){
+  let j = parseInt(document.getElementById('jawapan').value);
+  if(isNaN(j)){ document.getElementById('result').textContent = 'Sila isi jawapan dulu!'; document.getElementById('result').style.color='orange'; return; }
+  if(j === a*b){
+    skor+=10; betul++;
+    document.getElementById('result').textContent = 'Betul! Pandai!';
+    document.getElementById('result').style.color='#1565c0';
+    setTimeout(soalanBaru, 1000);
+  } else {
+    salah++;
+    document.getElementById('result').textContent = 'Salah. Cuba lagi! Jawapan: ' + (a*b);
+    document.getElementById('result').style.color='red';
+  }
+  document.getElementById('skor').textContent = skor;
+  document.getElementById('betul').textContent = betul;
+  document.getElementById('salah').textContent = salah;
 }
-function mainSemula(){betul=0;salah=0;skor=0;document.getElementById('skor').innerText='Skor: 0 | Betul: 0 | Salah: 0';soalanBaru();}
 soalanBaru();
+document.getElementById('jawapan').addEventListener('keypress', function(e){ if(e.key==='Enter') semak(); });
 </script>
 </body>
 </html>
