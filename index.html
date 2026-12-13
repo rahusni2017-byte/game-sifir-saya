@@ -18,13 +18,13 @@ select, input[type=text] { font-size: 18px; padding: 8px 12px; border-radius: 8p
 .timer-box.habis { background: #ffebee; border-color: red; color: red; }
 .question { font-size: 46px; font-weight: bold; color: #1565c0; margin: 15px 0; }
 input[type=number] { font-size: 28px; width: 140px; text-align: center; padding: 10px; border: 3px solid #2196f3; border-radius: 10px; outline: none; }
-/* BUANG ANAK PANAH NAIK TURUN */
 input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 button { font-size: 18px; padding: 12px 20px; margin: 8px 5px 0 5px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; }
 .btn-check { background: #2196f3; color: white; width: 100%; }
 .btn-next { background: #e3f2fd; color: #1565c0; width: 100%; }
 .btn-reset { background: #ffebee; color: #c62828; font-size: 13px; padding: 8px 12px; }
+.btn-wa { background: #25D366; color: white; width: 100%; font-size: 17px; }
 .kawalan { display: flex; gap: 8px; margin-top: 12px; }
 .kawalan button { flex: 1; margin: 0; font-size: 16px; padding: 12px 5px; }
 .btn-mula { background: #2e7d32; color: white; }
@@ -66,6 +66,15 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 </select>
 </div>
 
+<div class="pilih-box">
+<label>⚡ Pilih Tahap:</label>
+<select id="pilihTahap" onchange="tukarTahap()">
+<option value="30">😊 Senang - 30 saat</option>
+<option value="15" selected>🙂 Sederhana - 15 saat</option>
+<option value="8">😈 Susah - 8 saat je!</option>
+</select>
+</div>
+
 <div class="kawalan">
 <button class="btn-mula" id="btnMula" onclick="mulaMain()">▶️ MULA</button>
 <button class="btn-rehat" id="btnRehat" onclick="rehatMain()" disabled>⏸️ REHAT</button>
@@ -80,12 +89,13 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 <button class="btn-check" id="btnSemak" onclick="semak()" disabled>Semak Jawapan</button>
 <button class="btn-next" onclick="soalanBaru()">Tukar Soalan ↻</button>
 <div id="result">Tekan MULA untuk mula main!</div>
+<button class="btn-wa" onclick="kongsiWhatsApp()">📱 Kongsi Skor Kat WhatsApp</button>
 <button class="btn-reset" onclick="resetRekod()">Padam Rekod</button>
 <div class="sound">🔊 Bunyi akan keluar bila jawab betul / salah. Pastikan volume on!</div>
 </div>
 
 <script>
-let a,b,skor=0,betul=0,salah=0,masa=15,timer=null;
+let a,b,skor=0,betul=0,salah=0,masa=15,masaMaks=15,timer=null;
 let sedangMain=false, sedangRehat=false;
 let rekodSkor = parseInt(localStorage.getItem('rekodSkor') || '0');
 let rekodNama = localStorage.getItem('rekodNama') || '-';
@@ -112,6 +122,11 @@ function kemaskiniRekod(){
     document.getElementById('rekodSkor').textContent = rekodSkor;
     document.getElementById('rekodNama').textContent = rekodNama;
   }
+}
+function kongsiWhatsApp(){
+  let nama = document.getElementById('namaPemain').value || 'Saya';
+  let teks = "🧮 Game Sifir Saya\n\n" + nama + " dapat " + skor + " markah! Betul: " + betul + ", Salah: " + salah + ".\nRekod tertinggi: " + rekodNama + " - " + rekodSkor + " markah.\n\nJom main sekali, PERCUMA je:\nhttps://rahusni2017-byte.github.io/game-sifir-saya\n\nBoleh ke kamu kalahkan saya? 😜";
+  window.open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank');
 }
 function bunyiBetul(){
   try{
@@ -162,7 +177,7 @@ function buatSoalan(){
   document.getElementById('soalan').textContent = a + ' x ' + b + ' = ?';
   document.getElementById('jawapan').value='';
   document.getElementById('result').textContent='';
-  masa=15;
+  masa=masaMaks;
 }
 function soalanBaru(){
   if(!sedangMain) return;
@@ -170,7 +185,10 @@ function soalanBaru(){
   document.getElementById('jawapan').focus();
   mulaTimer();
 }
-function tukarSifir(){
+function tukarSifir(){ if(sedangMain) soalanBaru(); }
+function tukarTahap(){
+  masaMaks = parseInt(document.getElementById('pilihTahap').value);
+  document.getElementById('masa').textContent = masaMaks;
   if(sedangMain) soalanBaru();
 }
 function mulaMain(){
@@ -226,6 +244,7 @@ function berhentiMain(){
   document.getElementById('btnBerhenti').disabled=true;
   document.getElementById('btnMula').textContent='▶️ MULA';
   document.getElementById('btnRehat').textContent='⏸️ REHAT';
+  document.getElementById('masa').textContent=masaMaks;
 }
 function semak(){
   if(!sedangMain || sedangRehat) return;
