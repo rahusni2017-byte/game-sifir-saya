@@ -11,15 +11,17 @@ h1 { color: #1565c0; margin: 0 0 5px 0; font-size: 26px; }
 p { color: #555; margin: 5px 0 15px 0; }
 .pilih-box { background: #e3f2fd; padding: 12px; border-radius: 12px; margin-bottom: 12px; }
 .pilih-box label { font-weight: bold; color: #0d47a1; display: block; margin-bottom: 6px; }
-select { font-size: 18px; padding: 8px 12px; border-radius: 8px; border: 2px solid #2196f3; width: 100%; font-weight: bold; color: #1565c0; }
+select, input[type=text] { font-size: 18px; padding: 8px 12px; border-radius: 8px; border: 2px solid #2196f3; width: 100%; font-weight: bold; color: #1565c0; box-sizing: border-box; }
 .score { display: flex; justify-content: space-between; background: #bbdefb; padding: 10px 15px; border-radius: 10px; font-weight: bold; color: #0d47a1; margin: 12px 0; }
+.high { background: #fff8e1; border: 2px solid #ffc107; padding: 10px; border-radius: 10px; font-weight: bold; color: #ff6f00; margin-bottom: 12px; }
 .timer-box { background: #fff3e0; border: 2px solid #ff9800; padding: 8px; border-radius: 10px; font-weight: bold; color: #e65100; font-size: 18px; }
 .timer-box.habis { background: #ffebee; border-color: red; color: red; }
 .question { font-size: 46px; font-weight: bold; color: #1565c0; margin: 15px 0; }
-input { font-size: 28px; width: 120px; text-align: center; padding: 10px; border: 3px solid #2196f3; border-radius: 10px; outline: none; }
+input[type=number] { font-size: 28px; width: 120px; text-align: center; padding: 10px; border: 3px solid #2196f3; border-radius: 10px; outline: none; }
 button { font-size: 18px; padding: 12px 20px; margin: 8px 5px 0 5px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; }
 .btn-check { background: #2196f3; color: white; width: 100%; }
 .btn-next { background: #e3f2fd; color: #1565c0; width: 100%; }
+.btn-reset { background: #ffebee; color: #c62828; font-size: 13px; padding: 8px 12px; }
 #result { font-size: 20px; font-weight: bold; min-height: 30px; margin-top: 12px; }
 .sound { font-size: 13px; color: #777; margin-top: 8px; }
 </style>
@@ -28,6 +30,13 @@ button { font-size: 18px; padding: 12px 20px; margin: 8px 5px 0 5px; border: non
 <div class="card">
 <h1>🧮 Game Sifir Saya</h1>
 <p>Latih sifir sampai pandai!</p>
+
+<div class="high">🏆 REKOD TERTINGGI: <span id="rekodNama">-</span> - <span id="rekodSkor">0</span> markah</div>
+
+<div class="pilih-box">
+<label>👤 Nama Pemain:</label>
+<input type="text" id="namaPemain" placeholder="Tulis nama kamu..." value="" onchange="simpanNama()" />
+</div>
 
 <div class="pilih-box">
 <label>📚 Pilih Sifir Nak Latih:</label>
@@ -56,12 +65,42 @@ button { font-size: 18px; padding: 12px 20px; margin: 8px 5px 0 5px; border: non
 <button class="btn-check" onclick="semak()">Semak Jawapan</button>
 <button class="btn-next" onclick="soalanBaru()">Tukar Soalan ↻</button>
 <div id="result"></div>
+<button class="btn-reset" onclick="resetRekod()">Padam Rekod</button>
 <div class="sound">🔊 Bunyi akan keluar bila jawab betul / salah. Pastikan volume on!</div>
 </div>
 
 <script>
 let a,b,skor=0,betul=0,salah=0,masa=15,timer=null;
+let rekodSkor = parseInt(localStorage.getItem('rekodSkor') || '0');
+let rekodNama = localStorage.getItem('rekodNama') || '-';
+let namaSimpan = localStorage.getItem('namaPemain') || '';
+document.getElementById('rekodSkor').textContent = rekodSkor;
+document.getElementById('rekodNama').textContent = rekodNama;
+document.getElementById('namaPemain').value = namaSimpan;
 
+function simpanNama(){
+  localStorage.setItem('namaPemain', document.getElementById('namaPemain').value);
+}
+function resetRekod(){
+  if(confirm('Betul nak padam rekod?')){
+    localStorage.removeItem('rekodSkor'); localStorage.removeItem('rekodNama');
+    rekodSkor=0; rekodNama='-';
+    document.getElementById('rekodSkor').textContent=0;
+    document.getElementById('rekodNama').textContent='-';
+  }
+}
+function kemaskiniRekod(){
+  let nama = document.getElementById('namaPemain').value || 'Pemain';
+  if(skor > rekodSkor){
+    rekodSkor = skor; rekodNama = nama;
+    localStorage.setItem('rekodSkor', rekodSkor);
+    localStorage.setItem('rekodNama', rekodNama);
+    document.getElementById('rekodSkor').textContent = rekodSkor;
+    document.getElementById('rekodNama').textContent = rekodNama;
+    document.getElementById('result').textContent = '🎉 REKOD BARU! Tahniah ' + nama + '!';
+    document.getElementById('result').style.color = '#ff6f00';
+  }
+}
 function bunyiBetul(){
   try{
     let ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -84,7 +123,6 @@ function bunyiSalah(){
     o.start(); o.stop(ctx.currentTime + 0.3);
   }catch(e){}
 }
-
 function mulaTimer(){
   clearInterval(timer);
   masa=15;
@@ -105,14 +143,9 @@ function mulaTimer(){
     }
   },1000);
 }
-
 function soalanBaru(){
   let pilih = parseInt(document.getElementById('pilihSifir').value);
-  if(pilih===0){
-    a = Math.floor(Math.random()*12)+1;
-  } else {
-    a = pilih;
-  }
+  if(pilih===0){ a = Math.floor(Math.random()*12)+1; } else { a = pilih; }
   b = Math.floor(Math.random()*12)+1;
   document.getElementById('soalan').textContent = a + ' x ' + b + ' = ?';
   document.getElementById('jawapan').value='';
@@ -120,7 +153,6 @@ function soalanBaru(){
   document.getElementById('jawapan').focus();
   mulaTimer();
 }
-
 function semak(){
   let j = parseInt(document.getElementById('jawapan').value);
   if(isNaN(j)){ document.getElementById('result').textContent='Sila isi jawapan dulu!'; document.getElementById('result').style.color='orange'; return; }
@@ -130,6 +162,7 @@ function semak(){
     document.getElementById('result').textContent='Betul! Pandai! 🎉';
     document.getElementById('result').style.color='#1565c0';
     bunyiBetul();
+    kemaskiniRekod();
     setTimeout(soalanBaru, 1000);
   } else {
     salah++;
