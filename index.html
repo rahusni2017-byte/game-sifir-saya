@@ -17,11 +17,20 @@ select, input[type=text] { font-size: 18px; padding: 8px 12px; border-radius: 8p
 .timer-box { background: #fff3e0; border: 2px solid #ff9800; padding: 8px; border-radius: 10px; font-weight: bold; color: #e65100; font-size: 18px; }
 .timer-box.habis { background: #ffebee; border-color: red; color: red; }
 .question { font-size: 46px; font-weight: bold; color: #1565c0; margin: 15px 0; }
-input[type=number] { font-size: 28px; width: 120px; text-align: center; padding: 10px; border: 3px solid #2196f3; border-radius: 10px; outline: none; }
+input[type=number] { font-size: 28px; width: 140px; text-align: center; padding: 10px; border: 3px solid #2196f3; border-radius: 10px; outline: none; }
+/* BUANG ANAK PANAH NAIK TURUN */
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 button { font-size: 18px; padding: 12px 20px; margin: 8px 5px 0 5px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; }
 .btn-check { background: #2196f3; color: white; width: 100%; }
 .btn-next { background: #e3f2fd; color: #1565c0; width: 100%; }
 .btn-reset { background: #ffebee; color: #c62828; font-size: 13px; padding: 8px 12px; }
+.kawalan { display: flex; gap: 8px; margin-top: 12px; }
+.kawalan button { flex: 1; margin: 0; font-size: 16px; padding: 12px 5px; }
+.btn-mula { background: #2e7d32; color: white; }
+.btn-rehat { background: #ff9800; color: white; }
+.btn-berhenti { background: #c62828; color: white; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 #result { font-size: 20px; font-weight: bold; min-height: 30px; margin-top: 12px; }
 .sound { font-size: 13px; color: #777; margin-top: 8px; }
 </style>
@@ -35,12 +44,12 @@ button { font-size: 18px; padding: 12px 20px; margin: 8px 5px 0 5px; border: non
 
 <div class="pilih-box">
 <label>👤 Nama Pemain:</label>
-<input type="text" id="namaPemain" placeholder="Tulis nama kamu..." value="" onchange="simpanNama()" />
+<input type="text" id="namaPemain" placeholder="Tulis nama kamu..." onchange="simpanNama()" />
 </div>
 
 <div class="pilih-box">
 <label>📚 Pilih Sifir Nak Latih:</label>
-<select id="pilihSifir" onchange="soalanBaru()">
+<select id="pilihSifir" onchange="tukarSifir()">
 <option value="0">🎲 Semua Sifir (Campur)</option>
 <option value="1">Sifir 1</option>
 <option value="2">Sifir 2</option>
@@ -57,20 +66,27 @@ button { font-size: 18px; padding: 12px 20px; margin: 8px 5px 0 5px; border: non
 </select>
 </div>
 
-<div class="timer-box" id="timerBox">⏰ Masa: <span id="masa">15</span> saat</div>
+<div class="kawalan">
+<button class="btn-mula" id="btnMula" onclick="mulaMain()">▶️ MULA</button>
+<button class="btn-rehat" id="btnRehat" onclick="rehatMain()" disabled>⏸️ REHAT</button>
+<button class="btn-berhenti" id="btnBerhenti" onclick="berhentiMain()" disabled>⏹️ BERHENTI</button>
+</div>
+
+<div class="timer-box" id="timerBox" style="margin-top:12px;">⏰ Masa: <span id="masa">15</span> saat</div>
 <div class="score"><span>Skor: <span id="skor">0</span></span><span>Betul: <span id="betul">0</span></span><span>Salah: <span id="salah">0</span></span></div>
-<div class="question" id="soalan">3 x 5 = ?</div>
-<input type="number" id="jawapan" placeholder="?" />
+<div class="question" id="soalan">? x ? = ?</div>
+<input type="number" id="jawapan" placeholder="?" disabled />
 <br><br>
-<button class="btn-check" onclick="semak()">Semak Jawapan</button>
+<button class="btn-check" id="btnSemak" onclick="semak()" disabled>Semak Jawapan</button>
 <button class="btn-next" onclick="soalanBaru()">Tukar Soalan ↻</button>
-<div id="result"></div>
+<div id="result">Tekan MULA untuk mula main!</div>
 <button class="btn-reset" onclick="resetRekod()">Padam Rekod</button>
 <div class="sound">🔊 Bunyi akan keluar bila jawab betul / salah. Pastikan volume on!</div>
 </div>
 
 <script>
 let a,b,skor=0,betul=0,salah=0,masa=15,timer=null;
+let sedangMain=false, sedangRehat=false;
 let rekodSkor = parseInt(localStorage.getItem('rekodSkor') || '0');
 let rekodNama = localStorage.getItem('rekodNama') || '-';
 let namaSimpan = localStorage.getItem('namaPemain') || '';
@@ -78,9 +94,7 @@ document.getElementById('rekodSkor').textContent = rekodSkor;
 document.getElementById('rekodNama').textContent = rekodNama;
 document.getElementById('namaPemain').value = namaSimpan;
 
-function simpanNama(){
-  localStorage.setItem('namaPemain', document.getElementById('namaPemain').value);
-}
+function simpanNama(){ localStorage.setItem('namaPemain', document.getElementById('namaPemain').value); }
 function resetRekod(){
   if(confirm('Betul nak padam rekod?')){
     localStorage.removeItem('rekodSkor'); localStorage.removeItem('rekodNama');
@@ -97,8 +111,6 @@ function kemaskiniRekod(){
     localStorage.setItem('rekodNama', rekodNama);
     document.getElementById('rekodSkor').textContent = rekodSkor;
     document.getElementById('rekodNama').textContent = rekodNama;
-    document.getElementById('result').textContent = '🎉 REKOD BARU! Tahniah ' + nama + '!';
-    document.getElementById('result').style.color = '#ff6f00';
   }
 }
 function bunyiBetul(){
@@ -125,10 +137,10 @@ function bunyiSalah(){
 }
 function mulaTimer(){
   clearInterval(timer);
-  masa=15;
   document.getElementById('masa').textContent=masa;
   document.getElementById('timerBox').classList.remove('habis');
   timer=setInterval(()=>{
+    if(sedangRehat) return;
     masa--;
     document.getElementById('masa').textContent=masa;
     if(masa<=5) document.getElementById('timerBox').classList.add('habis');
@@ -139,21 +151,84 @@ function mulaTimer(){
       document.getElementById('result').textContent='Masa Habis! Jawapan: ' + (a*b);
       document.getElementById('result').style.color='red';
       bunyiSalah();
-      setTimeout(soalanBaru, 1800);
+      setTimeout(()=>{ if(sedangMain && !sedangRehat) soalanBaru(); }, 1800);
     }
   },1000);
 }
-function soalanBaru(){
+function buatSoalan(){
   let pilih = parseInt(document.getElementById('pilihSifir').value);
   if(pilih===0){ a = Math.floor(Math.random()*12)+1; } else { a = pilih; }
   b = Math.floor(Math.random()*12)+1;
   document.getElementById('soalan').textContent = a + ' x ' + b + ' = ?';
   document.getElementById('jawapan').value='';
   document.getElementById('result').textContent='';
+  masa=15;
+}
+function soalanBaru(){
+  if(!sedangMain) return;
+  buatSoalan();
   document.getElementById('jawapan').focus();
   mulaTimer();
 }
+function tukarSifir(){
+  if(sedangMain) soalanBaru();
+}
+function mulaMain(){
+  sedangMain=true; sedangRehat=false;
+  skor=0; betul=0; salah=0;
+  document.getElementById('skor').textContent=0;
+  document.getElementById('betul').textContent=0;
+  document.getElementById('salah').textContent=0;
+  document.getElementById('jawapan').disabled=false;
+  document.getElementById('btnSemak').disabled=false;
+  document.getElementById('btnRehat').disabled=false;
+  document.getElementById('btnBerhenti').disabled=false;
+  document.getElementById('btnRehat').textContent='⏸️ REHAT';
+  document.getElementById('btnMula').textContent='▶️ MULA SEMULA';
+  buatSoalan();
+  document.getElementById('result').textContent='Selamat bermain!';
+  document.getElementById('result').style.color='#1565c0';
+  document.getElementById('jawapan').focus();
+  mulaTimer();
+}
+function rehatMain(){
+  if(!sedangMain) return;
+  if(!sedangRehat){
+    sedangRehat=true;
+    clearInterval(timer);
+    document.getElementById('btnRehat').textContent='▶️ SAMBUNG';
+    document.getElementById('result').textContent='Dah rehat. Tekan SAMBUNG bila dah sedia.';
+    document.getElementById('result').style.color='#ff9800';
+    document.getElementById('jawapan').disabled=true;
+    document.getElementById('btnSemak').disabled=true;
+  } else {
+    sedangRehat=false;
+    document.getElementById('btnRehat').textContent='⏸️ REHAT';
+    document.getElementById('result').textContent='Sambung main!';
+    document.getElementById('result').style.color='#1565c0';
+    document.getElementById('jawapan').disabled=false;
+    document.getElementById('btnSemak').disabled=false;
+    document.getElementById('jawapan').focus();
+    mulaTimer();
+  }
+}
+function berhentiMain(){
+  sedangMain=false; sedangRehat=false;
+  clearInterval(timer);
+  kemaskiniRekod();
+  document.getElementById('result').textContent='Permainan dihentikan. Skor kamu: ' + skor + '. Tekan MULA untuk main lagi!';
+  document.getElementById('result').style.color='#c62828';
+  document.getElementById('soalan').textContent='? x ? = ?';
+  document.getElementById('jawapan').value='';
+  document.getElementById('jawapan').disabled=true;
+  document.getElementById('btnSemak').disabled=true;
+  document.getElementById('btnRehat').disabled=true;
+  document.getElementById('btnBerhenti').disabled=true;
+  document.getElementById('btnMula').textContent='▶️ MULA';
+  document.getElementById('btnRehat').textContent='⏸️ REHAT';
+}
 function semak(){
+  if(!sedangMain || sedangRehat) return;
   let j = parseInt(document.getElementById('jawapan').value);
   if(isNaN(j)){ document.getElementById('result').textContent='Sila isi jawapan dulu!'; document.getElementById('result').style.color='orange'; return; }
   clearInterval(timer);
@@ -163,19 +238,18 @@ function semak(){
     document.getElementById('result').style.color='#1565c0';
     bunyiBetul();
     kemaskiniRekod();
-    setTimeout(soalanBaru, 1000);
+    setTimeout(()=>{ if(sedangMain && !sedangRehat) soalanBaru(); }, 1000);
   } else {
     salah++;
     document.getElementById('result').textContent='Salah. Cuba lagi! Jawapan: ' + (a*b);
     document.getElementById('result').style.color='red';
     bunyiSalah();
-    setTimeout(soalanBaru, 1800);
+    setTimeout(()=>{ if(sedangMain && !sedangRehat) soalanBaru(); }, 1800);
   }
   document.getElementById('skor').textContent=skor;
   document.getElementById('betul').textContent=betul;
   document.getElementById('salah').textContent=salah;
 }
-soalanBaru();
 document.getElementById('jawapan').addEventListener('keypress', function(e){ if(e.key==='Enter') semak(); });
 </script>
 </body>
